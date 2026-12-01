@@ -77,9 +77,13 @@ def main():
 
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "figures").mkdir(exist_ok=True)
-    table.to_csv(REPORTS / "results.csv")
-    plot_results(table, REPORTS / "figures" / "model_comparison.png")
-    print(f"\nSaved {REPORTS / 'results.csv'} and {REPORTS / 'figures' / 'model_comparison.png'}")
+    # Baselines-only runs get their own files so they never overwrite the full comparison
+    suffix = "_baselines" if args.baselines_only else ""
+    csv_path = REPORTS / f"results{suffix}.csv"
+    fig_path = REPORTS / "figures" / f"model_comparison{suffix}.png"
+    table.to_csv(csv_path)
+    plot_results(table, fig_path)
+    print(f"\nSaved {csv_path} and {fig_path}")
 
 
 if __name__ == "__main__":
