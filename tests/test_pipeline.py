@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.baselines import HomeWinBaseline, bookmaker_proba
+from src.baselines import HomeWinBaseline, bookmaker_margin, bookmaker_proba
 from src.evaluate import brier_score, evaluate
 from src.make_dummy_data import generate
 from src.schema import ALL_COLUMNS, validate
@@ -82,3 +82,30 @@ def test_bookmaker_proba_removes_margin():
     proba = bookmaker_proba(odds)
     assert proba.sum() == pytest.approx(1.0)
     assert proba[0, 0] > proba[0, 2]  # favourite has the highest probability
+
+
+def test_home_baseline_favours_home_win_on_dummy_data(df):
+    train, test = time_split(df)
+    proba = HomeWinBaseline().fit(xy(train)[1]).predict_proba(len(test))
+    assert (proba.argmax(axis=1) == 0).all()  # H=0 is always the pick
+
+
+def test_bookmaker_margin_matches_dummy_data(df):
+    assert bookmaker_margin(df) == pytest.approx(0.05, abs=0.01)
+
+
+def test_bookmaker_proba_rejects_missing_odds():
+    odds = pd.DataFrame({"odds_home": [2.0, None], "odds_draw": [3.4, 3.4], "odds_away": [3.8, 3.8]})
+    with pytest.raises(ValueError, match="missing odds"):
+        bookmaker_proba(odds)
+
+
+def test_bookmaker_proba_rejects_non_decimal_odds():
+    odds = pd.DataFrame({"odds_home": [-150.0], "odds_draw": [3.4], "odds_away": [3.8]})
+    with pytest.raises(ValueError, match="greater than 1"):
+        bookmaker_proba(odds)
+
+
+def test_evaluate_rejects_nan_probabilities():
+    with pytest.raises(ValueError, match="NaN"):
+        evaluate(np.array([0]), np.array([[np.nan, 0.5, 0.5]]))

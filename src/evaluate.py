@@ -24,6 +24,8 @@ def evaluate(y_true: np.ndarray, proba: np.ndarray) -> dict:
     proba = np.asarray(proba, dtype=float)
     if proba.ndim != 2 or proba.shape[1] != 3:
         raise ValueError(f"Expected probabilities of shape (n, 3), got {proba.shape}")
+    if np.isnan(proba).any():
+        raise ValueError(f"Probabilities contain NaN in {np.isnan(proba).any(axis=1).sum()} rows")
     if not np.allclose(proba.sum(axis=1), 1, atol=1e-6):
         raise ValueError("Each row of probabilities must sum to 1")
     proba = proba / proba.sum(axis=1, keepdims=True)  # remove float32 rounding (XGBoost)
