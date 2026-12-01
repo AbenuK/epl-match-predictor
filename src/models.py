@@ -27,10 +27,14 @@ def random_forest():
 
 
 def xgboost():
-    # Boosting: shallow trees added one at a time, each fixing the last one's errors
+    # Boosting: shallow trees added one at a time, each fixing the last one's errors.
+    # Tuned with src/tune_xgboost.py (time-series CV on training seasons only).
+    # The untuned version (depth 3, no regularisation) overfit and lost to the home-win
+    # baseline; depth-2 trees, a strong L2 penalty (reg_lambda) and gamma fix that.
     return XGBClassifier(
-        n_estimators=300, max_depth=3, learning_rate=0.03,
-        subsample=0.8, colsample_bytree=0.8,
+        n_estimators=393, max_depth=2, learning_rate=0.0417,
+        subsample=0.606, colsample_bytree=0.92,
+        min_child_weight=1.25, reg_lambda=46.2, gamma=1.8,
         objective="multi:softprob", eval_metric="mlogloss",
         random_state=RANDOM_STATE,
     )

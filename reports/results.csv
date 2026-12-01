@@ -1,0 +1,7 @@
+,accuracy,log_loss,brier,draws_predicted
+Baseline: bookmaker odds,0.4711,1.04,0.6264,0
+Voting (soft),0.4763,1.0706,0.6439,0
+XGBoost,0.4737,1.0724,0.6453,0
+Random Forest,0.4658,1.0731,0.6456,0
+Logistic Regression,0.4789,1.0761,0.646,0
+Baseline: always home win,0.4132,1.0931,0.663,0
